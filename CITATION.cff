@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this working paper, dataset, code, or Lean 4 formalization, please cite it as below."
+title: "Energetic, Computational, and Cosmological Upper Bounds on Far-Future Civilization: Star Lifting, the Aestivation Hypothesis, and LCDM Expansion Horizons"
+authors:
+  - family-names: "Oh"
+    given-names: "Hyeon-Geun"
+    orcid: "https://orcid.org/0009-0007-6327-2520"
+    affiliation: "Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea"
+type: software
+version: "0.1.0"
+date-released: "2026-12-20"
+license: "CC-BY-4.0"
+repository-code: "https://github.com/ohhyeongeun/stellar-lifting-aestivation-limits-paper"
+keywords:
+  - astrophysics
+  - star lifting
+  - aestivation hypothesis
+  - Landauer limit
+  - cosmological event horizon
+  - Lean 4
