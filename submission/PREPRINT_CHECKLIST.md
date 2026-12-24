@@ -9,9 +9,9 @@
 ## Pre-Release Verification
 
 - [x] `src/stellar_budget.py` executes cleanly with reproducible IAU 2015 B3, CODATA, Fixsen (2009), and Planck 2018 constants.
-- [x] `pytest -v` passes 7/7 tests (`tests/test_stellar_budget.py`).
+- [x] `pytest -v` passes 9/9 tests (`tests/test_stellar_budget.py`).
 - [x] `Formalization/StellarAestivationInvariants.lean` compiles under pure Lean 4.37.1 with 0 Mathlib, 0 `sorry`, and 0 custom `axiom`.
-- [x] `paper/references.bib` contains 22 verified peer-reviewed / arXiv / IAU entries (zero fabricated citations).
+- [x] `paper/references.bib` contains 24 verified peer-reviewed / arXiv / IAU entries (zero fabricated citations).
 - [x] `paper/paper.tex` compiles cleanly with `pdflatex` + `bibtex` (0 errors, 0 undefined citations).
 - [x] `CITATION.cff` specifies single SPDX license string `"CC-BY-4.0"` for Zenodo ingestion.
 - [x] Dual license (`MIT` code + `CC-BY-4.0` paper/figures) documented in `LICENSE` and `README.md`.

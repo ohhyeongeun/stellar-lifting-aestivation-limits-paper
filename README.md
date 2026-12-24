@@ -19,12 +19,12 @@ Working paper repository analyzing fundamental physical limits on far-future civ
 ├── src/
 │   └── stellar_budget.py                     # Reproducible physics, catalog & cosmology model
 ├── tests/
-│   └── test_stellar_budget.py                # pytest verification suite (7/7 passing)
+│   └── test_stellar_budget.py                # pytest verification suite (9/9 passing)
 ├── Formalization/
 │   └── StellarAestivationInvariants.lean     # Pure Lean 4.37.1 proofs (0 Mathlib, 0 sorry, 0 axiom)
 ├── paper/
 │   ├── paper.tex                             # Full LaTeX manuscript
-│   └── references.bib                        # 22 verified BibTeX references
+│   └── references.bib                        # 24 verified BibTeX references
 ├── submission/
 │   └── PREPRINT_CHECKLIST.md                 # Preprint & Zenodo readiness checklist (unreleased)
 ├── PAPER.md                                  # GitHub-readable manuscript summary

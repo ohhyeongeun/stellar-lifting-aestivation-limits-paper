@@ -47,6 +47,9 @@ T_CMB_0: float = 2.72548                      # K (Fixsen 2009, ApJ 707, 916)
 H0_KM_S_MPC: float = 67.36                    # km s^-1 Mpc^-1 (Planck 2018)
 OMEGA_M: float = 0.3153                       # Matter density parameter
 OMEGA_LAMBDA: float = 1.0 - OMEGA_M           # Flat LCDM (0.6847)
+# Photons (T_CMB_0) plus three massless neutrino species (N_eff = 3.046). Only the
+# particle horizon is sensitive to it (~2%); the induced curvature (~9e-5) is neglected.
+OMEGA_R: float = 2.473e-5 * (1.0 + 0.2271 * 3.046) / (67.36 / 100.0) ** 2
 H0_SI: float = (H0_KM_S_MPC * 1e3) / MPC_IN_M # s^-1
 
 
@@ -64,13 +67,16 @@ class StarRecord:
     source_note: str
 
 
-# Curated nearby sample (within ~12 ly / ~3.7 pc) from RECONS, Reyle et al. (2021)
+# Curated, incomplete nearby sample (within ~12 ly / ~3.7 pc). It is NOT a census: known
+# systems such as WISE 0855-0714, EZ Aquarii, Struve 2398, Groombridge 34, DX Cancri and
+# GJ 1061 are omitted, so sample totals are lower bounds for this volume.
+# Sources: RECONS, Reyle et al. (2021)
 # 10 pc Gaia EDR3 catalog, and well-measured binary/interferometric literature.
 NEARBY_STARS: Tuple[StarRecord, ...] = (
     StarRecord("Sun (Sol)", "Solar System", "G2V", 0.0, 1.000, 1.000, True, "IAU 2015 B3"),
     StarRecord("Proxima Centauri", "Alpha Centauri", "M5.5Ve", 4.2465, 0.1221, 0.0017, True, "Kervella et al. / RECONS"),
-    StarRecord("Alpha Centauri A", "Alpha Centauri", "G2V", 4.344, 1.1055, 1.519, True, "Kervella et al. / Gaia"),
-    StarRecord("Alpha Centauri B", "Alpha Centauri", "K1V", 4.344, 0.9092, 0.500, True, "Kervella et al. / Gaia"),
+    StarRecord("Alpha Centauri A", "Alpha Centauri", "G2V", 4.344, 1.0788, 1.519, True, "Mass: Akeson et al. 2021"),
+    StarRecord("Alpha Centauri B", "Alpha Centauri", "K1V", 4.344, 0.9092, 0.500, True, "Mass: Akeson et al. 2021"),
     StarRecord("Barnard's Star", "Barnard's Star", "M4.0V", 5.9629, 0.161, 0.0035, True, "Gaia / RECONS"),
     StarRecord("Luhman 16 A", "Luhman 16", "L8", 6.503, 0.032, 0.000022, False, "Brown dwarf; non-MS"),
     StarRecord("Luhman 16 B", "Luhman 16", "T1", 6.503, 0.027, 0.000014, False, "Brown dwarf; non-MS"),
@@ -87,8 +93,8 @@ NEARBY_STARS: Tuple[StarRecord, ...] = (
     StarRecord("Ross 128", "Ross 128", "M4V", 11.007, 0.176, 0.0036, True, "RECONS / Gaia"),
     StarRecord("61 Cygni A", "61 Cygni", "K5V", 11.404, 0.700, 0.153, True, "RECONS / Gaia"),
     StarRecord("61 Cygni B", "61 Cygni", "K7V", 11.404, 0.630, 0.085, True, "RECONS / Gaia"),
-    StarRecord("Procyon A", "Procyon", "F5IV-V", 11.437, 1.499, 6.93, True, "Gaia / Bond et al."),
-    StarRecord("Procyon B", "Procyon", "DQZ", 11.437, 0.602, 0.00049, False, "White dwarf; remnant"),
+    StarRecord("Procyon A", "Procyon", "F5IV-V", 11.437, 1.478, 6.93, True, "Mass: Bond et al. 2015"),
+    StarRecord("Procyon B", "Procyon", "DQZ", 11.437, 0.592, 0.00049, False, "White dwarf; mass: Bond et al. 2015"),
     StarRecord("Epsilon Indi A", "Epsilon Indi", "K5V", 11.867, 0.754, 0.220, True, "RECONS / Gaia"),
     StarRecord("Tau Ceti", "Tau Ceti", "G8V", 11.912, 0.783, 0.520, True, "RECONS / Gaia"),
 )
@@ -109,7 +115,7 @@ def solar_star_lifting_budget(
     alpha_high: float = 4.0,
     eta_fusion: float = ETA_FUSION_PP,
     h_fraction: float = DEFAULT_H_MASS_FRACTION,
-    natural_core_burn_fraction: float = 0.10,
+    natural_core_burn_fraction: float = 0.10,  # hydrogen fused on the MS, in units of M_sun
 ) -> Dict[str, float]:
     """Compute energy, lifting cost, and lifetime extension for star lifting the Sun."""
     if not (0.0 < target_mass_msun < 1.0):
@@ -131,8 +137,10 @@ def solar_star_lifting_budget(
     lifted_fusion_gross_j = lifted_h_mass_kg * eta_fusion * C_LIGHT**2
     lifted_fusion_net_j = lifted_fusion_gross_j - lift_cost_surface_j
 
-    # Baseline natural main-sequence core burn (~10% of solar mass fused)
-    natural_ms_fusion_j = (natural_core_burn_fraction * M_SUN * h_fraction) * eta_fusion * C_LIGHT**2
+    # Baseline natural main-sequence burn: ~0.10 M_sun of *hydrogen* is fused, so the
+    # hydrogen mass fraction must not be applied a second time. The result has to cover
+    # the energy radiated over ~10 Gyr.
+    natural_ms_fusion_j = (natural_core_burn_fraction * M_SUN) * eta_fusion * C_LIGHT**2
     natural_ms_energy_radiated_j = L_SUN * 1.0e10 * SEC_PER_YEAR
 
     # Remaining convective low-mass star lifetime if reduced to target_mass_msun
@@ -297,14 +305,10 @@ def aestivation_and_compute_bounds() -> Dict[str, float]:
         "sun_fusion_bits_ds": sun_fusion_j / e_ds,
         "sun_rest_bits_ds": sun_rest_j / e_ds,
         "margolus_levitin_1j_ops_per_s": margolus_levitin_max_ops_per_sec(1.0),
-        "margolus_levitin_lsun_ops_per_s": margolus_levitin_max_ops_per_sec(L_SUN),
+        # The bound takes an energy, not a power: use the energy the Sun emits in 1 s.
+        "margolus_levitin_lsun_1s_energy_ops_per_s": margolus_levitin_max_ops_per_sec(L_SUN * 1.0),
         "bekenstein_1kg_1m_bits": bekenstein_entropy_bound_bits(C_LIGHT**2, 1.0),
     }
-
-
-def _e_z(a: float, omega_m: float = OMEGA_M, omega_l: float = OMEGA_LAMBDA) -> float:
-    """Dimensionless Hubble parameter E(a) = H(a)/H0 for flat LCDM."""
-    return math.sqrt(omega_m / (a**3) + omega_l)
 
 
 def _simpson_integrate(func, a_lo: float, a_hi: float, n: int = 4000) -> float:
@@ -319,17 +323,33 @@ def _simpson_integrate(func, a_lo: float, a_hi: float, n: int = 4000) -> float:
     return s * h / 3.0
 
 
+def _coasting_integral(beta: float, omega_m: float, omega_l: float, omega_r: float) -> float:
+    """Dimensionless comoving range of an unpowered probe (peculiar momentum ~ 1/a)."""
+
+    def integrand(u: float) -> float:
+        expansion = math.sqrt(omega_r * (u**4) + omega_m * (u**3) + omega_l)
+        if beta >= 1.0:
+            return 1.0 / expansion
+        q = beta / math.sqrt(1.0 - beta**2) * u
+        return q / math.sqrt(1.0 + q**2) / expansion
+
+    return _simpson_integrate(integrand, 0.0, 1.0, n=4000)
+
+
 def cosmic_expansion_horizons(
     omega_m: float = OMEGA_M,
     omega_l: float = OMEGA_LAMBDA,
+    omega_r: float = OMEGA_R,
     h0_si: float = H0_SI,
     speeds_c: Tuple[float, ...] = (0.01, 0.1, 0.2, 0.5, 0.9, 0.99, 1.0),
 ) -> Dict[str, object]:
     """Compute flat LCDM particle horizon, event horizon, and probe reachability.
 
-    For a probe launched today (a=1) at constant local peculiar velocity beta = v/c,
-    the maximum comoving distance reached as t -> infinity is:
-        chi_max(beta) = beta * int_1^{a_max} c da / (a^2 H(a)).
+    Two cases are reported for a probe launched today (a=1) at speed beta = v/c:
+      * powered: thrust holds the local peculiar velocity constant forever, so
+            chi_max = beta * int_1^inf c da / (a^2 H(a));
+      * coasting: no thrust after launch, so peculiar momentum redshifts as 1/a and
+            v(a)/c = q / sqrt(1 + q^2) with q = gamma * beta / a.
     Since a=1 is the present epoch, proper distance today equals comoving distance.
     """
     # Integrate in u = 1/a from u=0 (a=inf) to u=1 (a=1) for numerical exactness:
@@ -337,14 +357,18 @@ def cosmic_expansion_horizons(
     inv_h0_gly = (C_LIGHT / h0_si) / GLY_IN_M
 
     eh_dimensionless = _simpson_integrate(
-        lambda u: 1.0 / math.sqrt(omega_m * (u**3) + omega_l), 0.0, 1.0, n=4000
+        lambda u: 1.0 / math.sqrt(omega_r * (u**4) + omega_m * (u**3) + omega_l), 0.0, 1.0, n=4000
     )
     event_horizon_now_gly = inv_h0_gly * eh_dimensionless
 
     # Particle horizon today: int_0^1 da / (a^2 E(a)) = int_1^inf du / sqrt(om u^3 + ol)
-    # Substitute y = 1/sqrt(u) -> u = y^-2, du = -2 y^-3 dy: y from 0 to 1
+    # Substitute y = 1/sqrt(u) -> u = y^-2, du = -2 y^-3 dy: y from 0 to 1.
+    # Radiation (omega_r u^4) is included; dropping it overestimates the result by ~2%.
     ph_dimensionless = _simpson_integrate(
-        lambda y: 2.0 / math.sqrt(omega_m + omega_l * (y**6)), 0.0, 1.0, n=4000
+        lambda y: 2.0 / math.sqrt(omega_m + omega_r / (y**2) + omega_l * (y**6)) if y > 0.0 else 0.0,
+        0.0,
+        1.0,
+        n=40000,
     )
     particle_horizon_now_gly = inv_h0_gly * ph_dimensionless
 
@@ -355,12 +379,14 @@ def cosmic_expansion_horizons(
     probe_reach: List[Dict[str, float]] = []
     for beta in speeds_c:
         d_now_gly = beta * event_horizon_now_gly
+        coasting_gly = inv_h0_gly * _coasting_integral(beta, omega_m, omega_l, omega_r)
         vol_fraction_vs_eh = beta**3
         vol_fraction_vs_obs = (d_now_gly / particle_horizon_now_gly) ** 3
         probe_reach.append(
             {
                 "beta_v_over_c": beta,
                 "max_comoving_distance_gly": d_now_gly,
+                "coasting_comoving_distance_gly": coasting_gly,
                 "volume_fraction_of_event_horizon": vol_fraction_vs_eh,
                 "volume_fraction_of_observable_universe": vol_fraction_vs_obs,
             }
@@ -370,6 +396,7 @@ def cosmic_expansion_horizons(
         "h0_km_s_mpc": H0_KM_S_MPC,
         "omega_m": omega_m,
         "omega_lambda": omega_l,
+        "omega_radiation": omega_r,
         "hubble_radius_gly": inv_h0_gly,
         "particle_horizon_now_gly": particle_horizon_now_gly,
         "event_horizon_now_gly": event_horizon_now_gly,
