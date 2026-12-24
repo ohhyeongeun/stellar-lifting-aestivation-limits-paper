@@ -25,6 +25,7 @@ Cheongju, Republic of Korea}
 
 \date{December 20, 2026 (Working Paper v0.1.0)}
 
+\setlength{\emergencystretch}{3em}
 \begin{document}
 \maketitle
 
@@ -37,7 +38,7 @@ Long-horizon assessments of technological civilizations rely on separating engin
 
 Independently, information-theoretic limits connect energy budgets to computation \citep{Landauer1961,Bekenstein1981,MargolusLevitin1998,Lloyd2000}. Because the minimum dissipative energy per irreversible bit erasure scales linearly with the thermal reservoir temperature ($E_{\min} = k_B T \ln 2$), \citet{SandbergArmstrongCirkovic2017} argued that an expansionist civilization seeking to maximize total irreversible computations might \emph{aestivate} until cosmic cooling lowers the background temperature toward the de Sitter floor \citep{GibbonsHawking1977}---a claim subsequently challenged on thermodynamic grounds by \citet{BennettHansonRiedel2019}. Finally, accelerated cosmic expansion restricts both what remains gravitationally bound \citep{NagamineLoeb2003,KraussScherrer2007} and what can ever be reached from the present epoch \citep{DavisLineweaver2004,Heyl2005,ArmstrongSandberg2013}.
 
-This working paper unifies these four pillars into a single reproducible codebase (\texttt{src/stellar\_budget.py}), test suite (\texttt{tests/test\_stellar\_budget.py}), and pure Lean~4 invariant formalization (\texttt{Formalization/StellarAestivationInvariants.lean}).
+{\sloppy This working paper unifies these four pillars into a single reproducible codebase (\texttt{src/\allowbreak stellar\_\allowbreak budget.py}), test suite (\texttt{tests/\allowbreak test\_\allowbreak stellar\_\allowbreak budget.py}), and pure Lean~4 invariant formalization (\texttt{Formalization/\allowbreak StellarAestivation\allowbreak Invariants.lean}).\par}
 
 \section{Solar Maximum Utilization and Star Lifting}
 Using exact IAU 2015 Resolution B3 nominal solar conversion constants \citep{Prsa2016IAUB3}---$L_\odot = 3.828 \times 10^{26}$\,W, $R_\odot = 6.957 \times 10^8$\,m, and $(GM)_\odot = 1.3271244 \times 10^{20}$\,m$^3$\,s$^{-2}$ (giving $M_\odot = 1.98841 \times 10^{30}$\,kg with $G = 6.67430 \times 10^{-11}$\,m$^3$\,kg$^{-1}$\,s$^{-2}$)---we evaluate lifting $0.92\,M_\odot$ from the Sun to leave a fully convective red dwarf at the hydrogen-burning limit $M_f = 0.08\,M_\odot$.
