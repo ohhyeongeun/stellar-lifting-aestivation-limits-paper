@@ -33,6 +33,13 @@ def test_star_lifting_energy_hierarchy_and_cost():
     assert res["tau_extended_alpha_4_0_yr"] > res["tau_extended_alpha_3_5_yr"]
 
 
+def test_natural_burn_covers_radiated_energy():
+    res = sb.solar_star_lifting_budget()
+    ratio = res["natural_ms_fusion_j"] / res["natural_ms_energy_radiated_j"]
+    # Fusion must supply what is radiated; ~2% leaves as neutrinos, the rest is rounding.
+    assert 1.0 < ratio < 1.1
+
+
 def test_star_lifting_rejects_invalid_mass():
     with pytest.raises(ValueError):
         sb.solar_star_lifting_budget(target_mass_msun=0.0)
@@ -78,9 +85,17 @@ def test_cosmological_horizons_lcdm():
     eh = res["event_horizon_now_gly"]
     ph = res["particle_horizon_now_gly"]
     assert 15.5 < eh < 18.0
-    assert 44.0 < ph < 49.0
+    assert 46.0 < ph < 46.5  # ~47.0 Gly would mean radiation was dropped
     assert eh < ph
 
     reaches = [r["max_comoving_distance_gly"] for r in res["probe_reach_from_today"]]
     assert reaches == sorted(reaches)
     assert math.isclose(reaches[-1], eh, rel_tol=1e-12)
+
+
+def test_coasting_probe_never_outruns_powered_probe():
+    rows = sb.cosmic_expansion_horizons()["probe_reach_from_today"]
+    for r in rows:
+        assert r["coasting_comoving_distance_gly"] <= r["max_comoving_distance_gly"] * (1 + 1e-9)
+    half_c = next(r for r in rows if r["beta_v_over_c"] == 0.5)
+    assert math.isclose(half_c["coasting_comoving_distance_gly"], 4.351, abs_tol=0.01)
