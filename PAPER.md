@@ -1,7 +1,7 @@
 # Energetic, Computational, and Cosmological Upper Bounds on Far-Future Civilization: Star Lifting, the Aestivation Hypothesis, and $\Lambda$CDM Expansion Horizons
 
 **Author:** Hyeon-Geun Oh (오현근)  
-**Affiliation:** Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea  
+**Affiliation:** Department of Land Management, College of Humanities and Social Sciences, Cheongju University, Cheongju, Republic of Korea  
 **ORCID:** https://orcid.org/0009-0007-6327-2520  
 **Version:** 0.1.0 (Working Paper, 2026-12-20)  
 **License:** CC-BY-4.0 (paper & figures) / MIT (code)
