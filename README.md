@@ -19,12 +19,12 @@ Working paper repository analyzing fundamental physical limits on far-future civ
 ├── src/
 │   └── stellar_budget.py                     # Reproducible physics, catalog & cosmology model
 ├── tests/
-│   └── test_stellar_budget.py                # pytest verification suite (7/7 passing)
+│   └── test_stellar_budget.py                # pytest verification suite (9/9 passing)
 ├── Formalization/
 │   └── StellarAestivationInvariants.lean     # Pure Lean 4.37.1 proofs (0 Mathlib, 0 sorry, 0 axiom)
 ├── paper/
 │   ├── paper.tex                             # Full LaTeX manuscript
-│   └── references.bib                        # 22 verified BibTeX references
+│   └── references.bib                        # 24 verified BibTeX references
 ├── submission/
 │   └── PREPRINT_CHECKLIST.md                 # Preprint & Zenodo readiness checklist (unreleased)
 ├── PAPER.md                                  # GitHub-readable manuscript summary
@@ -55,3 +55,7 @@ cd paper && pdflatex paper.tex && bibtex paper && pdflatex paper.tex && pdflatex
 ## AI-Assistance Disclosure
 
 AI assistance was used to draft manuscript text, implement the reproducible Python script and unit tests, assemble verified BibTeX entries, and write pure Lean 4 invariant proofs. All numerical outputs, tests, Lean 4 proofs, and LaTeX builds were verified directly by execution.
+
+---
+
+**중국어판 / 中文译本:** [PDF](paper/paper.zh.pdf) · [LaTeX](paper/paper.zh.tex) — 내용이 다르면 영어판을 따릅니다. 内容如有出入，以英文版为准。

@@ -1,0 +1,188 @@
+% !TeX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK SC}
+\setCJKsansfont{Noto Sans CJK SC}
+\setCJKmonofont{Noto Sans Mono CJK SC}
+\xeCJKsetup{AutoFakeSlant=true}
+\usepackage{graphicx,booktabs,array,tabularx,xcolor,enumitem}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage[round]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{xurl}
+\linespread{1.2}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{2em}
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\tablename}{表}
+\renewcommand{\figurename}{图}
+\renewcommand{\refname}{参考文献}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\usepackage{float,multirow}
+\xeCJKsetup{CJKspace=false}
+
+
+\title{远未来文明的能量、计算与宇宙学上限：\\恒星提升、夏眠假说与$\Lambda$CDM膨胀视界}
+\author{吴贤根（Hyeon-Geun Oh）\\ 清州大学地籍学科，韩国清州\\ \small ORCID: \href{https://orcid.org/0009-0007-6327-2520}{0009-0007-6327-2520}}
+\date{2026年12月20日（工作论文 v0.1.0）\\[2pt] \small 中文译本；内容如有出入，以英文版为准}
+\begin{document}
+\maketitle
+\begin{abstract}
+本文对制约先进文明能量供给、寿命、计算能力与空间可达范围的四项物理约束作自足且可重复的分析：（1）太阳的最大利用与将太阳质量降至氢燃烧极限（$0.08\,M_\odot$）的\emph{恒星提升}（star lifting），其中明确区分提升燃料的核聚变能（$\eta \approx 0.007$）与总静质量上限（$mc^2$），并扣除引力逃逸能；（2）对经挑选而不完整的24个近邻恒星及亚恒星天体（约$\sim 12$\,ly以内的17个系统）汇总质量、光度与恒星提升预算，并外推至银河系和受引力束缚的本星系群；（3）在夏眠假说（aestivation hypothesis）的背景下，比较当前宇宙微波背景（CMB）时期（$T_{\mathrm{CMB},0} = 2.72548$\,K）与渐近德西特视界温度（$T_{\mathrm{dS}} \approx 2.20 \times 10^{-30}$\,K）下的热力学与量子计算界限（Landauer、Margolus--Levitin与Bekenstein界限）；（4）采用Planck 2018参数，计算平坦$\Lambda$CDM宇宙学中的最大扩张视界，并将亚相对论与相对论探测器同当前宇宙事件视界（$\approx 16.69$\,Gly）对照。全部数值结果均由附有单元测试的开放Python模块生成，关键的离散序理论不变量由纯Lean~4（v4.37.1，不使用Mathlib、\texttt{sorry}或自定义公理）作形式化检验。本文始终强调：理论上限\emph{不是}工程预测，Lean~4验证的是内部数学一致性，而非经验有效性。
+
+\medskip
+\noindent\textbf{关键词：}恒星提升；夏眠假说；Landauer极限；德西特视界；宇宙膨胀；先进文明
+\end{abstract}
+
+\section{引言}
+对技术文明作长时段评估，须将工程推测与基本物理约束分开。依照\citet{Dyson1960}与\citet{Kardashev1964}，恒星光度给出标准的功率基线（II型：$L_\odot = 3.828 \times 10^{26}$\,W）。然而，未受扰动的太阳质量恒星在$\sim 10^{10}$\,yr的时标上只聚变其核心氢的一小部分。\citet{Criswell1985}提出\emph{恒星提升}，即抽取富氢外层，在恒星外部利用燃料，同时使恒星质量沿主序降低，从而把恒星寿命延长至数万亿年量级 \citep{AdamsLaughlin1997}。
+
+另一方面，信息论极限把能量预算与计算联系起来 \citep{Landauer1961,Bekenstein1981,MargolusLevitin1998,Lloyd2000}。每擦除一个比特的不可逆操作所需的最小耗散能与热库温度成正比（$E_{\min} = k_B T \ln 2$），因此\citet{SandbergArmstrongCirkovic2017}主张，力图使不可逆计算总量最大化的扩张型文明，可能会\emph{夏眠}，直至宇宙冷却使背景温度接近德西特下限 \citep{GibbonsHawking1977}；\citet{BennettHansonRiedel2019}随后从热力学角度对这一主张提出质疑。最后，宇宙加速膨胀既限制了哪些结构能保持引力束缚 \citep{NagamineLoeb2003,KraussScherrer2007}，也限制了从当前时期出发所能到达的范围 \citep{DavisLineweaver2004,Heyl2005,ArmstrongSandberg2013}。
+
+{\sloppy 本工作论文将这四个部分统一于同一可重复代码库（\texttt{src/\allowbreak stellar\_\allowbreak budget.py}）、测试集（\texttt{tests/\allowbreak test\_\allowbreak stellar\_\allowbreak budget.py}）与纯Lean~4不变量形式化（\texttt{Formalization/\allowbreak StellarAestivation\allowbreak Invariants.lean}）之中。\par}
+
+\section{太阳的最大利用与恒星提升}
+采用IAU 2015 B3号决议给出的精确太阳标称换算常数 \citep{Prsa2016IAUB3}：$L_\odot = 3.828 \times 10^{26}$\,W，$R_\odot = 6.957 \times 10^8$\,m，$(GM)_\odot = 1.3271244 \times 10^{20}$\,m$^3$\,s$^{-2}$（取$G = 6.67430 \times 10^{-11}$\,m$^3$\,kg$^{-1}$\,s$^{-2}$时，得$M_\odot = 1.98841 \times 10^{30}$\,kg），本文评估从太阳提升$0.92\,M_\odot$、留下一颗处于氢燃烧极限$M_f = 0.08\,M_\odot$的完全对流红矮星的情形。
+
+从太阳光球逃逸所需的比引力势能为
+\begin{equation}
+  u_{\mathrm{esc}} = \frac{GM_\odot}{R_\odot} = 1.908 \times 10^{11}\;\mathrm{J\,kg}^{-1},
+\end{equation}
+由此得表面提升的能量成本$E_{\mathrm{lift}} = 3.490 \times 10^{41}$\,J，相当于$2.89 \times 10^7$太阳光度年。（抽取更深的内部等离子体所需能量要高$\sim 2$--$3$倍，视恒星密度分布而定。）
+
+相比之下，取星族I氢质量分数$X = 0.71$与质子--质子聚变质量亏损效率$\eta_{\mathrm{pp}} = 0.007$，提升氢的总聚变能为
+\begin{equation}
+  E_{\mathrm{fus,gross}} = \Delta M \, X \, \eta_{\mathrm{pp}} c^2 = 8.171 \times 10^{44}\;\mathrm{J},
+\end{equation}
+净能量产出为$E_{\mathrm{fus,net}} = 8.168 \times 10^{44}$\,J。可见，光球提升仅消耗所抽取氢总聚变产出的$4.27 \times 10^{-4}$（$\approx 0.043\%$）。关键在于，这一较现实的聚变预算仍比太阳总静质量上限$M_\odot c^2 = 1.787 \times 10^{47}$\,J低两个数量级以上（$E_{\mathrm{fus,gross}} / M_\odot c^2 = 0.00457$）。
+
+采用主序质光标度$L \propto M^\alpha$，寿命为$\tau(M) \approx \tau_\odot (M/M_\odot)^{1-\alpha}$，$\tau_\odot = 10^{10}$\,yr，则将太阳质量降至$0.08\,M_\odot$可把剩余主序寿命延长至：
+\begin{itemize}
+  \item $\alpha = 3.5$时，$\tau = 5.52 \times 10^{12}$\,yr（约为基线的$\sim 552$倍）；
+  \item $\alpha = 4.0$时，$\tau = 1.95 \times 10^{13}$\,yr（约为基线的$\sim 1{,}953$倍）。
+\end{itemize}
+表~\ref{tab:solar}汇总了太阳能量的层级。
+
+\begin{table}[htbp]
+\centering
+\caption{基线利用与将太阳提升至$0.08\,M_\odot$时的能量预算。资料来源：作者计算。}
+\label{tab:solar}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+量 & 数值 & 备注 \\
+\midrule
+卡尔达肖夫II型功率（$L_\odot$） & $3.828 \times 10^{26}$\,W & IAU 2015 B3号决议 \\
+自然主序辐射（$\sim 10^{10}$\,yr） & $1.208 \times 10^{44}$\,J & 未受扰动的基线 \\
+自然氢聚变（$\sim 0.1\,M_\odot$的氢） & $1.251 \times 10^{44}$\,J & $\eta=0.007$；足以覆盖辐射能 \\
+光球提升成本（$0.92\,M_\odot$） & $3.490 \times 10^{41}$\,J & $2.89 \times 10^7\,L_\odot\cdot\mathrm{yr}$ \\
+提升氢聚变总产出 & $8.171 \times 10^{44}$\,J & $M_\odot c^2$的$0.457\%$ \\
+提升氢聚变净产出 & $8.168 \times 10^{44}$\,J & 总产出减去表面提升成本 \\
+提升静质量上限（$0.92\,M_\odot c^2$） & $1.644 \times 10^{47}$\,J & 理论上限 \\
+总静质量上限（$M_\odot c^2$） & $1.787 \times 10^{47}$\,J & 理论上限 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{近邻恒星与宇宙尺度外推}
+本文依据\emph{Gaia} 10\,pc普查 \citep{Reyle2021}与RECONS及干涉测量文献，汇编了$\sim 12$\,ly（$\sim 3.7$\,pc）以内17个系统中的24个恒星与亚恒星天体；半人马座$\alpha$星A/B的动力学质量取自\citet{Akeson2021}，南河三A/B取自\citet{Bond2015Procyon}。该样本并非普查：该体积内的已知系统如WISE~0855$-$0714、EZ~Aquarii、Struve~2398、Groombridge~34、DX~Cancri与GJ~1061均未收入，故下列总量为下限。非主序天体（白矮星天狼星B与南河三B，褐矮星Luhman~16~A与B）计入总质量与静质量上限，但不计入主序氢的恒星提升。
+
+24个天体的总质量为$13.88\,M_\odot$（$2.760 \times 10^{31}$\,kg），合计光度为$36.77\,L_\odot$（$1.408 \times 10^{28}$\,W），以天狼星A（$25.4\,L_\odot$）与南河三A（$6.93\,L_\odot$）为主。高于$0.08\,M_\odot$部分的可提升主序包层质量合计$10.61\,M_\odot$，可提供$9.426 \times 10^{45}$\,J的总聚变能，而总静质量上限为$2.481 \times 10^{48}$\,J。
+
+向外推广时（表~\ref{tab:scales}），本文将受引力束缚的银河系与本星系群（在宇宙膨胀中仍保持束缚；\citealt{NagamineLoeb2003,KraussScherrer2007}）同未受束缚的大尺度结构分开。
+
+\begin{table}[htbp]
+\centering
+\caption{从太阳近邻到本星系群的恒星预算汇总。资料来源：作者计算。}
+\label{tab:scales}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+结构 & 光度（W） & 提升聚变能（J） & 静质量上限（J） \\
+\midrule
+太阳（1颗恒星） & $3.828 \times 10^{26}$ & $8.171 \times 10^{44}$ & $1.787 \times 10^{47}$ \\
+近邻样本（24个天体，$\lesssim 12$\,ly） & $1.408 \times 10^{28}$ & $9.426 \times 10^{45}$ & $2.481 \times 10^{48}$ \\
+银河系（$\sim 2\times 10^{11}$颗恒星） & $1.148 \times 10^{37}$ & $\sim 4.44 \times 10^{55}$ & $\sim 1.79 \times 10^{58}$ \\
+本星系群（恒星质量/总动力学质量） & $3.828 \times 10^{37}$ & $\sim 6.66 \times 10^{55}$ & $2.68\text{--}53.6 \times 10^{58}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{夏眠假说与基本计算界限}
+Landauer原理 \citep{Landauer1961}规定了热库温度为$T$时，每次不可逆比特擦除的最小热力学耗散：
+\begin{equation}
+  E_{\min}(T) = k_B T \ln 2.
+\end{equation}
+当前时期的CMB温度为$T_{\mathrm{CMB},0} = 2.72548$\,K \citep{Fixsen2009}，得$E_{\min}(T_{\mathrm{CMB},0}) = 2.608 \times 10^{-23}$\,J\,bit$^{-1}$。在由宇宙学常数$\Lambda$主导、哈勃参数为$H_{\mathrm{dS}} = H_0 \sqrt{\Omega_\Lambda}$的渐近德西特宇宙中，Gibbons--Hawking视界温度 \citep{GibbonsHawking1977}设定了宇宙学下限：
+\begin{equation}
+  T_{\mathrm{dS}} = \frac{\hbar H_{\mathrm{dS}}}{2\pi k_B} = 2.196 \times 10^{-30}\;\mathrm{K},
+\end{equation}
+对应$E_{\min}(T_{\mathrm{dS}}) = 2.101 \times 10^{-53}$\,J\,bit$^{-1}$。两者之比给出Landauer效率的理论增益：
+\begin{equation}
+  G_{\mathrm{Landauer}} = \frac{T_{\mathrm{CMB},0}}{T_{\mathrm{dS}}} = 1.241 \times 10^{30},
+\end{equation}
+这与夏眠假说所依据的$\sim 10^{30}$估计一致 \citep{SandbergArmstrongCirkovic2017}。若仅作为上限应用于太阳的提升聚变能（$8.171 \times 10^{44}$\,J），则在$T_{\mathrm{CMB},0}$下对应$3.13 \times 10^{67}$次比特擦除，在$T_{\mathrm{dS}}$下为$3.89 \times 10^{97}$次（若以总静质量$M_\odot c^2$计，在$T_{\mathrm{dS}}$下为$8.50 \times 10^{99}$次）。
+
+作为补充的量子与全息界限如下：
+\begin{itemize}
+  \item \textbf{Margolus--Levitin速度极限} \citep{MargolusLevitin1998}：$\nu_{\max} = 4E/h = 6.037 \times 10^{33}$\,ops\,s$^{-1}$\,J$^{-1}$。该界限的自变量是能量而非功率：若将太阳一秒内辐射的能量（$3.828 \times 10^{26}$\,J）用于计算，可得$2.31 \times 10^{60}$\,ops\,s$^{-1}$。
+  \item \textbf{Bekenstein熵界} \citep{Bekenstein1981}：对约束在$R = 1$\,m内的1\,kg物质，$I \le 2\pi R E / (\hbar c \ln 2) = 2.577 \times 10^{43}$\,bits。
+\end{itemize}
+\textbf{重要提醒。}第一，这些量是\emph{基本物理上限}，而非可实现的工程指标；辐射冷却速率、纠错开销与物质稳定性都会造成严重的实际瓶颈 \citep{Dyson1979}。第二，\citet{BennettHansonRiedel2019}指出，如果当地负熵已能与冷热库交换，或可用于绝热/可逆计算，则等待更低的宇宙温度未必增加不可逆操作的总量。
+
+\section{$\Lambda$CDM宇宙学中的最大扩张视界}
+假设空间平坦的$\Lambda$CDM宇宙，采用Planck 2018参数 \citep{Planck2018VI}：$H_0 = 67.36$\,km\,s$^{-1}$\,Mpc$^{-1}$，$\Omega_m = 0.3153$，$\Omega_\Lambda = 0.6847$，并计入辐射$\Omega_r = 9.2 \times 10^{-5}$（光子与三种无质量中微子），则当前哈勃半径为$c/H_0 = 14.52$\,Gly。以复合Simpson求积对Friedmann方程作数值积分，得：
+\begin{align}
+  D_{\mathrm{PH}}(t_0) &= \frac{c}{H_0} \int_0^1 \frac{da}{a^2 E(a)} = 46.14\;\mathrm{Gly}, \\
+  D_{\mathrm{EH}}(t_0) &= \frac{c}{H_0} \int_1^\infty \frac{da}{a^2 E(a)} = 16.69\;\mathrm{Gly},
+\end{align}
+与标准的宇宙学视界分析一致 \citep{DavisLineweaver2004,Gott2005,Heyl2005}。渐近德西特视界半径为$R_{\mathrm{dS}} = c/H_{\mathrm{dS}} = 17.54$\,Gly。
+
+表~\ref{tab:horizons}比较今日以速度$\beta = v/c$发射的探测器在两种情形下所能到达的最大共动距离：\emph{有动力}探测器以推力使本动速度永远保持恒定；\emph{滑行}探测器在发射后本动动量按$1/a$红移。当$\beta \lesssim 0.5$时，滑行可达距离约为有动力情形的一半。即使是以$0.99c$飞行的有动力探测器，因果上也只能到达当前可观测宇宙共动体积的$\approx 4.59\%$。关键在于，本文区分\emph{永久束缚}的结构（本星系群及未来由银河系与仙女座星系并合而成的Milkomeda，跨度为数Mpc）与本星系群之外\emph{单程可达}的星系，后者在数十亿年的时标上退行至宇宙事件视界之外 \citep{KraussScherrer2007,ArmstrongSandberg2013}。
+
+\begin{table}[htbp]
+\centering
+\caption{平坦$\Lambda$CDM（Planck 2018）下自当前时期（$a=1$）出发的最大共动可达距离。体积占比指有动力情形。资料来源：作者计算。}
+\label{tab:horizons}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+速度$\beta$ & 有动力（Gly） & 滑行（Gly） & 体积/事件视界 & 体积/可观测宇宙 \\
+\midrule
+$0.01$ & $0.167$ & $0.081$ & $1.00 \times 10^{-6}$ & $4.73 \times 10^{-8}$ \\
+$0.10$ & $1.669$ & $0.812$ & $1.00 \times 10^{-3}$ & $4.73 \times 10^{-5}$ \\
+$0.20$ & $3.338$ & $1.637$ & $8.00 \times 10^{-3}$ & $3.79 \times 10^{-4}$ \\
+$0.50$ & $8.345$ & $4.351$ & $1.25 \times 10^{-1}$ & $5.92 \times 10^{-3}$ \\
+$0.90$ & $15.022$ & $10.283$ & $7.29 \times 10^{-1}$ & $3.45 \times 10^{-2}$ \\
+$0.99$ & $16.524$ & $14.385$ & $9.70 \times 10^{-1}$ & $4.59 \times 10^{-2}$ \\
+$1.00$ & $16.691$ & $16.691$ & $1.000$ & $4.73 \times 10^{-2}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{可证伪性与宇宙学敏感性。}将最大扩张表述为可检验的物理假说，可突出两个经验上的着力点：（i）暗能量状态方程（$w = -1$的宇宙学常数或演化的$w(z)$），它直接改变$D_{\mathrm{EH}}(t_0)$的收敛性与数值；（ii）推进与废热限制，它限定了可持续的星系际巡航速度$\beta$。
+
+\section{形式化验证的范围与局限}
+配套的Lean~4模块（\texttt{Formalization/\allowbreak{}Stellar\allowbreak{}Aestivation\allowbreak{}Invariants.\allowbreak{}lean}）使用纯Lean~4.37.1，不依赖Mathlib，不含\texttt{sorry}占位，也没有自定义公理。它以机器检验模型的离散及序理论不变量：Landauer成本随温度单调变化；冷却时可计算比特数增加；提升成本低于总聚变能时净聚变产出为正；聚变产出与总静质量能严格分离；以及扩张视界的排序链（$d_{\mathrm{bound}} \le d_{\mathrm{subrel}} \le d_{\mathrm{rel}} \le d_{\mathrm{EH}} \le d_{\mathrm{PH}}$）。这些证明确认的是数学关系的\emph{内部逻辑一致性}，并不构成对天体物理参数或工程可行性的经验验证。
+
+\section{局限}
+所有数值都是理想化物理条件下的上限。提升、转换、储存与运输中的损耗未计入，因此可实现的数值会更低，但低多少尚不清楚。
+
+目录收录24个近邻天体；银河系与本星系群的预算由其外推，而非对已观测恒星逐一求和。
+
+视界计算假设平坦$\Lambda$CDM与Planck 2018参数。若暗能量随时间演化，结果会改变。
+
+等待更冷的宇宙能带来多大收益，仍有争议 \citep{BennettHansonRiedel2019}。本文只计算界限，不裁决该争论。
+
+\section{结论}
+本文以同一组常数计算了四项极限。从太阳移走$0.92\,M_\odot$可提高可用聚变预算，但提升燃料的聚变能仅约为太阳总静质量能$M_\odot c^2$（常被引用的数字）的0.46\%（0.7\%的效率只适用于氢的部分）。Landauer界限允许在更冷的宇宙中进行多得多的比特擦除，而等待的价值取决于仍有争议的假设。今日发射的探测器都无法越过约16.7\,Gly处的事件视界。下一步是以部件层级的估计取代理想化效率，并以演化暗能量重做视界计算。
+
+\section*{可重复性与人工智能辅助声明}
+全部数值结果可用\texttt{python3 src/\allowbreak{}stellar\_\allowbreak{}budget.\allowbreak{}py}重现，并经\texttt{pytest}验证（9/9项测试通过）。人工智能辅助用于起草文稿、编写Python计算脚本、依据网络核实的元数据整理BibTeX文献，以及构建纯Lean~4不变量证明；全部物理假设、经核实的引文、数值输出与形式证明均通过自动执行（\texttt{pytest}、Lean~4编译器及\texttt{pdflatex}/\texttt{bibtex}）加以检查。
+
+\medskip\noindent 在2026年12月26日的修订中，使用Claude（Anthropic）对照Crossref核查文献记录，编译Lean文件（Lean 4.37.1，退出码0），起草新增的资料来源说明、关键词、局限与结论，更正结论中的静质量比较，并准备本中文译本。
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
