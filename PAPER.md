@@ -71,6 +71,19 @@ Only the gravitationally bound **Local Group** remains permanently retained; gal
 
 `Formalization/StellarAestivationInvariants.lean` proves discrete/order-theoretic invariants of the analytical relations in pure Lean 4.37.1 (zero Mathlib, zero `sorry`, zero custom axioms). Formal verification certifies internal mathematical consistency rather than empirical validity.
 
+## Limitations
+
+- All values are upper bounds from idealized physics. Losses in lifting, conversion, storage and transport are left out, so achievable values would be lower by an unknown margin.
+- The catalogue holds 24 nearby objects, and the Milky Way and Local Group budgets are scaled from it and not summed over surveyed stars.
+- The horizons assume flat $\Lambda$CDM with Planck 2018 parameters. Evolving dark energy would change them.
+- The gain from waiting for a colder universe is disputed. This paper computes the bound and does not settle that dispute.
+
+## Conclusion
+
+Four limits were computed with one set of constants. Removing $0.92\,M_\odot$ from the Sun raises the usable fusion budget, but that budget stays near 0.7% of the rest-mass energy that is often quoted. Landauer's bound permits far more bit erasures in a colder universe, while the value of waiting depends on assumptions that remain contested. No probe launched today can pass the event horizon at about 16.7\,Gly. The next step is to replace the idealized efficiencies with component-level estimates and to repeat the horizon calculation with evolving dark energy.
+
 ## AI-Assistance Disclosure
 
 AI assistance was used during the drafting of manuscript text, structuring of Python calculations and tests, verification of bibliography metadata, and generation of pure Lean 4 invariant proofs. All calculations, unit tests, Lean 4 proofs, and LaTeX builds were executed and verified directly.
+
+In the revision of 26 December 2026, Claude (Anthropic) was used to check the bibliographic records against Crossref, to compile the Lean file (Lean 4.37.1, exit code 0), and to draft the added source notes, keywords, limitations and conclusion.
