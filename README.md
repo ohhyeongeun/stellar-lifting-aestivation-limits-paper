@@ -55,3 +55,7 @@ cd paper && pdflatex paper.tex && bibtex paper && pdflatex paper.tex && pdflatex
 ## AI-Assistance Disclosure
 
 AI assistance was used to draft manuscript text, implement the reproducible Python script and unit tests, assemble verified BibTeX entries, and write pure Lean 4 invariant proofs. All numerical outputs, tests, Lean 4 proofs, and LaTeX builds were verified directly by execution.
+
+---
+
+**중국어판 / 中文译本:** [PDF](paper/paper.zh.pdf) · [LaTeX](paper/paper.zh.tex) — 내용이 다르면 영어판을 따릅니다. 内容如有出入，以英文版为准。
